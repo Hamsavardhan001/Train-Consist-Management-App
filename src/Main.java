@@ -7,60 +7,56 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- SORTED BOGIE IDS (PRECONDITION) ----------------
-        String[] bogieIds = {
-                "B011",
-                "B099",
-                "B105",
-                "B203",
-                "B310",
-                "B450"
-        };
+        // ---------------- TRAIN BOGIE DATA ----------------
+        List<String> bogieIds = new ArrayList<>();
 
-        System.out.println("\n--- Sorted Bogie IDs ---");
-        System.out.println(Arrays.toString(bogieIds));
+        // Uncomment below to test valid scenario
+        bogieIds.add("B011");
+        bogieIds.add("B099");
+        bogieIds.add("B105");
 
         // ---------------- SEARCH KEY ----------------
-        String searchKey = "B310";
+        String searchKey = "B099";
 
-        System.out.println("\nSearching for Bogie ID: " + searchKey);
+        System.out.println("\n--- Bogie List ---");
+        System.out.println(bogieIds);
 
-        // ---------------- UC19: BINARY SEARCH ----------------
-        boolean found = binarySearch(bogieIds, searchKey);
+        try {
+            System.out.println("\nSearching for: " + searchKey);
 
-        // ---------------- RESULT ----------------
-        if (found) {
-            System.out.println("\nResult: Bogie ID FOUND ✔");
-        } else {
-            System.out.println("\nResult: Bogie ID NOT FOUND ❌");
+            boolean result = searchBogie(bogieIds, searchKey);
+
+            if (result) {
+                System.out.println("Result: Bogie FOUND ✔");
+            } else {
+                System.out.println("Result: Bogie NOT FOUND ❌");
+            }
+
+        } catch (IllegalStateException e) {
+            System.out.println("ERROR ❌: " + e.getMessage());
         }
 
         System.out.println("\nProgram continues safely...");
     }
 
-    // ---------------- BINARY SEARCH METHOD ----------------
-    private static boolean binarySearch(String[] arr, String key) {
+    // ---------------- SEARCH METHOD WITH DEFENSIVE CHECK ----------------
+    private static boolean searchBogie(List<String> bogies, String key) {
 
-        int low = 0;
-        int high = arr.length - 1;
+        // ---------------- UC20: FAIL-FAST CHECK ----------------
+        if (bogies == null || bogies.isEmpty()) {
+            throw new IllegalStateException(
+                    "Search operation failed: No bogies available in the train."
+            );
+        }
 
-        while (low <= high) {
+        // ---------------- LINEAR SEARCH LOGIC ----------------
+        for (int i = 0; i < bogies.size(); i++) {
 
-            int mid = (low + high) / 2;
+            System.out.println("Checking index " + i + " → " + bogies.get(i));
 
-            System.out.println("Checking mid index " + mid + " → " + arr[mid]);
-
-            int comparison = key.compareTo(arr[mid]);
-
-            if (comparison == 0) {
-                System.out.println("Match found at index " + mid);
+            if (bogies.get(i).equals(key)) {
+                System.out.println("Match found at index " + i);
                 return true;
-            }
-
-            if (comparison > 0) {
-                low = mid + 1; // search right half
-            } else {
-                high = mid - 1; // search left half
             }
         }
 
