@@ -32,7 +32,7 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- UC7 BASE DATA ----------------
+        // ---------------- BASE DATA (UC7/UC8 REUSED) ----------------
         List<Bogie> bogies = new ArrayList<>();
 
         bogies.add(new Bogie("Sleeper", 72));
@@ -40,32 +40,40 @@ public class TrainConsistApp {
         bogies.add(new Bogie("First Class", 24));
         bogies.add(new Bogie("Luxury", 90));
         bogies.add(new Bogie("General", 120));
+        bogies.add(new Bogie("Sleeper", 80)); // duplicate name category
+        bogies.add(new Bogie("AC Chair", 60));
 
         System.out.println("\n--- Original Bogie List ---");
         printBogies(bogies);
 
-        // ---------------- UC8: STREAM FILTERING ----------------
-        System.out.println("\n--- UC8: Filter Bogies with Capacity > 60 ---");
+        // ---------------- UC9: GROUPING USING STREAM ----------------
+        System.out.println("\n--- UC9: Grouping Bogies by Name ---");
 
-        List<Bogie> filteredBogies = bogies.stream()
-                .filter(b -> b.getCapacity() > 60)
-                .collect(Collectors.toList());
+        Map<String, List<Bogie>> groupedBogies = bogies.stream()
+                .collect(Collectors.groupingBy(Bogie::getName));
 
-        System.out.println("\nFiltered Bogies:");
-        printBogies(filteredBogies);
+        printGroupedBogies(groupedBogies);
 
         // Program continues...
     }
 
-    // ---------------- HELPER METHOD ----------------
+    // ---------------- HELPER METHOD: PRINT LIST ----------------
     private static void printBogies(List<Bogie> bogies) {
-        if (bogies.isEmpty()) {
-            System.out.println("No bogies found.");
-            return;
-        }
-
         for (Bogie b : bogies) {
             System.out.println(b);
+        }
+    }
+
+    // ---------------- HELPER METHOD: PRINT GROUPED MAP ----------------
+    private static void printGroupedBogies(Map<String, List<Bogie>> grouped) {
+
+        for (Map.Entry<String, List<Bogie>> entry : grouped.entrySet()) {
+
+            System.out.println("\nCategory: " + entry.getKey());
+
+            for (Bogie b : entry.getValue()) {
+                System.out.println("  " + b);
+            }
         }
     }
 }
