@@ -1,77 +1,112 @@
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
-public class TrainConsistApp {
+// Main Application
+public class HotelManagementApp {
+
+    // ---------------- DOMAIN MODEL ----------------
+    static class Room {
+        private final String type;
+        private final double price;
+        private final List<String> amenities;
+
+        public Room(String type, double price, List<String> amenities) {
+            this.type = type;
+            this.price = price;
+            this.amenities = amenities;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public double getPrice() {
+            return price;
+        }
+
+        public List<String> getAmenities() {
+            return amenities;
+        }
+
+        @Override
+        public String toString() {
+            return "Room Type: " + type +
+                    ", Price: $" + price +
+                    ", Amenities: " + amenities;
+        }
+    }
+
+    // ---------------- INVENTORY (STATE HOLDER) ----------------
+    static class Inventory {
+        private final Map<String, Integer> availability = new HashMap<>();
+
+        public void addRoom(String type, int count) {
+            availability.put(type, count);
+        }
+
+        // Read-only access
+        public int getAvailability(String type) {
+            return availability.getOrDefault(type, 0);
+        }
+
+        public Set<String> getRoomTypes() {
+            return availability.keySet();
+        }
+    }
+
+    // ---------------- SEARCH SERVICE ----------------
+    static class SearchService {
+
+        public static void searchAvailableRooms(Inventory inventory, Map<String, Room> roomCatalog) {
+
+            System.out.println("\n--- Available Rooms ---");
+
+            for (String type : inventory.getRoomTypes()) {
+
+                int availableCount = inventory.getAvailability(type);
+
+                // Defensive check: only show available rooms
+                if (availableCount > 0) {
+
+                    Room room = roomCatalog.get(type);
+
+                    // Defensive null check
+                    if (room != null) {
+                        System.out.println(room);
+                        System.out.println("Available: " + availableCount);
+                        System.out.println("----------------------");
+                    }
+                }
+            }
+        }
+    }
 
     // ---------------- MAIN METHOD ----------------
     public static void main(String[] args) {
 
-        // Welcome message
-        System.out.println("=== Train Consist Management App ===");
+        System.out.println("=== Hotel Room Search App ===");
 
-        // ---------------- UC1 ----------------
-        List<String> trainConsist = new ArrayList<>();
-        System.out.println("\nTrain consist initialized.");
-        System.out.println("Initial bogie count: " + trainConsist.size());
+        // Create inventory
+        Inventory inventory = new Inventory();
+        inventory.addRoom("Single", 5);
+        inventory.addRoom("Double", 0);   // unavailable
+        inventory.addRoom("Suite", 2);
 
-        // ---------------- UC2 ----------------
-        trainConsist.add("Sleeper");
-        trainConsist.add("AC Chair");
-        trainConsist.add("First Class");
+        // Create room catalog (domain objects)
+        Map<String, Room> roomCatalog = new HashMap<>();
 
-        System.out.println("\nAfter adding bogies:");
-        printList(trainConsist);
+        roomCatalog.put("Single",
+                new Room("Single", 100.0, Arrays.asList("WiFi", "TV")));
 
-        trainConsist.remove("AC Chair");
+        roomCatalog.put("Double",
+                new Room("Double", 180.0, Arrays.asList("WiFi", "TV", "Mini Bar")));
 
-        System.out.println("\nAfter removing 'AC Chair':");
-        printList(trainConsist);
+        roomCatalog.put("Suite",
+                new Room("Suite", 300.0, Arrays.asList("WiFi", "TV", "Mini Bar", "Jacuzzi")));
 
-        System.out.println("\nDoes 'Sleeper' exist? " + trainConsist.contains("Sleeper"));
+        // Guest searches rooms (READ ONLY)
+        SearchService.searchAvailableRooms(inventory, roomCatalog);
 
-        System.out.println("\nFinal train consist:");
-        printList(trainConsist);
-
-        // ---------------- UC3 ----------------
-        System.out.println("\n--- UC3: Unique Bogie IDs using HashSet ---");
-
-        Set<String> bogieIds = new HashSet<>();
-
-        // Adding bogie IDs (including duplicates)
-        addBogieId(bogieIds, "B1");
-        addBogieId(bogieIds, "B2");
-        addBogieId(bogieIds, "B3");
-        addBogieId(bogieIds, "B2"); // duplicate
-        addBogieId(bogieIds, "B1"); // duplicate
-
-        // Display unique bogie IDs
-        System.out.println("\nUnique Bogie IDs:");
-        printSet(bogieIds);
-
-        // Program continues...
-    }
-
-    // ---------------- HELPER METHODS ----------------
-
-    // For UC2 (List)
-    private static void printList(List<String> list) {
-        System.out.println("Bogies: " + list);
-        System.out.println("Total bogies: " + list.size());
-    }
-
-    // For UC3 (Set)
-    private static void addBogieId(Set<String> set, String id) {
-        if (set.add(id)) {
-            System.out.println("Added Bogie ID: " + id);
-        } else {
-            System.out.println("Duplicate ignored: " + id);
-        }
-    }
-
-    private static void printSet(Set<String> set) {
-        System.out.println("Bogie IDs: " + set);
-        System.out.println("Total unique bogies: " + set.size());
+        // Verify inventory unchanged
+        System.out.println("\nInventory remains unchanged (read-only access).");
     }
 }
