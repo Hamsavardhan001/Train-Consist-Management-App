@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class TrainConsistApp {
 
@@ -31,31 +32,38 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- UC7 ----------------
-        System.out.println("\n--- UC7: Sorting Bogies by Capacity ---");
-
+        // ---------------- UC7 BASE DATA ----------------
         List<Bogie> bogies = new ArrayList<>();
 
-        // Add bogies
         bogies.add(new Bogie("Sleeper", 72));
         bogies.add(new Bogie("AC Chair", 54));
         bogies.add(new Bogie("First Class", 24));
-        bogies.add(new Bogie("Luxury", 12));
+        bogies.add(new Bogie("Luxury", 90));
+        bogies.add(new Bogie("General", 120));
 
-        System.out.println("\nBefore Sorting:");
+        System.out.println("\n--- Original Bogie List ---");
         printBogies(bogies);
 
-        // Sort using Comparator (capacity ascending)
-        bogies.sort(Comparator.comparingInt(Bogie::getCapacity));
+        // ---------------- UC8: STREAM FILTERING ----------------
+        System.out.println("\n--- UC8: Filter Bogies with Capacity > 60 ---");
 
-        System.out.println("\nAfter Sorting (by Capacity Ascending):");
-        printBogies(bogies);
+        List<Bogie> filteredBogies = bogies.stream()
+                .filter(b -> b.getCapacity() > 60)
+                .collect(Collectors.toList());
+
+        System.out.println("\nFiltered Bogies:");
+        printBogies(filteredBogies);
 
         // Program continues...
     }
 
     // ---------------- HELPER METHOD ----------------
     private static void printBogies(List<Bogie> bogies) {
+        if (bogies.isEmpty()) {
+            System.out.println("No bogies found.");
+            return;
+        }
+
         for (Bogie b : bogies) {
             System.out.println(b);
         }
