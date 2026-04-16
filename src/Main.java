@@ -3,27 +3,27 @@ import java.util.stream.*;
 
 public class TrainConsistApp {
 
-    // ---------------- GOODS BOGIE CLASS ----------------
-    static class GoodsBogie {
+    // ---------------- BOATIE CLASS ----------------
+    static class Bogie {
         private final String name;
-        private final String cargoType;
+        private final int capacity;
 
-        public GoodsBogie(String name, String cargoType) {
+        public Bogie(String name, int capacity) {
             this.name = name;
-            this.cargoType = cargoType;
+            this.capacity = capacity;
         }
 
         public String getName() {
             return name;
         }
 
-        public String getCargoType() {
-            return cargoType;
+        public int getCapacity() {
+            return capacity;
         }
 
         @Override
         public String toString() {
-            return "GoodsBogie{name='" + name + "', cargoType='" + cargoType + "'}";
+            return name + "(" + capacity + ")";
         }
     }
 
@@ -32,48 +32,59 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- GOODS BOGIE LIST ----------------
-        List<GoodsBogie> goodsBogieList = new ArrayList<>();
+        // ---------------- DATA SET ----------------
+        List<Bogie> bogies = new ArrayList<>();
 
-        goodsBogieList.add(new GoodsBogie("G1", "PETROLEUM"));
-        goodsBogieList.add(new GoodsBogie("G2", "PETROLEUM"));
-        goodsBogieList.add(new GoodsBogie("G3", "COAL"));
-        goodsBogieList.add(new GoodsBogie("G4", "PETROLEUM"));
-
-        System.out.println("\n--- Goods Bogie List ---");
-        printGoods(goodsBogieList);
-
-        // ---------------- UC12: SAFETY VALIDATION ----------------
-        System.out.println("\n--- UC12: Safety Compliance Check ---");
-
-        boolean isTrainSafe = goodsBogieList.stream()
-                .allMatch(b -> validateBogieRule(b));
-
-        System.out.println("\nIs Train Safety Compliant? " + isTrainSafe);
-
-        // Program continues...
-    }
-
-    // ---------------- SAFETY RULE FUNCTION ----------------
-    private static boolean validateBogieRule(GoodsBogie bogie) {
-
-        // Rule: Cylindrical-type assumption → only PETROLEUM allowed
-        if (bogie.getCargoType().equalsIgnoreCase("CYLINDRICAL")) {
-            return false;
+        for (int i = 1; i <= 100000; i++) {
+            bogies.add(new Bogie("B" + i, i % 120));
         }
 
-        // Business rule: only PETROLEUM allowed for safety demo
-        if (!bogie.getCargoType().equalsIgnoreCase("PETROLEUM")) {
-            return false;
+        // ---------------- LOOP BASED FILTER ----------------
+        System.out.println("\n--- Loop-Based Filtering ---");
+
+        long startLoop = System.nanoTime();
+
+        List<Bogie> loopResult = new ArrayList<>();
+        for (Bogie b : bogies) {
+            if (b.getCapacity() > 60) {
+                loopResult.add(b);
+            }
         }
 
-        return true;
-    }
+        long endLoop = System.nanoTime();
 
-    // ---------------- PRINT METHOD ----------------
-    private static void printGoods(List<GoodsBogie> list) {
-        for (GoodsBogie b : list) {
-            System.out.println(b);
+        long loopTime = endLoop - startLoop;
+
+        System.out.println("Loop Result Size: " + loopResult.size());
+        System.out.println("Loop Execution Time (ns): " + loopTime);
+
+        // ---------------- STREAM BASED FILTER ----------------
+        System.out.println("\n--- Stream-Based Filtering ---");
+
+        long startStream = System.nanoTime();
+
+        List<Bogie> streamResult = bogies.stream()
+                .filter(b -> b.getCapacity() > 60)
+                .collect(Collectors.toList());
+
+        long endStream = System.nanoTime();
+
+        long streamTime = endStream - startStream;
+
+        System.out.println("Stream Result Size: " + streamResult.size());
+        System.out.println("Stream Execution Time (ns): " + streamTime);
+
+        // ---------------- COMPARISON ----------------
+        System.out.println("\n--- Performance Comparison ---");
+
+        if (loopTime < streamTime) {
+            System.out.println("Loop is faster in this run.");
+        } else if (streamTime < loopTime) {
+            System.out.println("Stream is faster in this run.");
+        } else {
+            System.out.println("Both have similar performance.");
         }
+
+        System.out.println("\nProgram continues...");
     }
 }
