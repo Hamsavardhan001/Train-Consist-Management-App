@@ -2,84 +2,62 @@ import java.util.*;
 
 public class TrainConsistApp {
 
+    // ---------------- BOATIE / BOGIE CLASS ----------------
+    static class Bogie {
+        private final String name;
+        private final int capacity;
+
+        public Bogie(String name, int capacity) {
+            this.name = name;
+            this.capacity = capacity;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public int getCapacity() {
+            return capacity;
+        }
+
+        @Override
+        public String toString() {
+            return "Bogie{name='" + name + "', capacity=" + capacity + "}";
+        }
+    }
+
     // ---------------- MAIN METHOD ----------------
     public static void main(String[] args) {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- UC1 ----------------
-        List<String> trainConsist = new ArrayList<>();
-        System.out.println("\nTrain consist initialized.");
-        System.out.println("Initial bogie count: " + trainConsist.size());
+        // ---------------- UC7 ----------------
+        System.out.println("\n--- UC7: Sorting Bogies by Capacity ---");
 
-        // ---------------- UC2 ----------------
-        trainConsist.add("Sleeper");
-        trainConsist.add("AC Chair");
-        trainConsist.add("First Class");
+        List<Bogie> bogies = new ArrayList<>();
 
-        System.out.println("\nAfter adding bogies:");
-        printList(trainConsist);
+        // Add bogies
+        bogies.add(new Bogie("Sleeper", 72));
+        bogies.add(new Bogie("AC Chair", 54));
+        bogies.add(new Bogie("First Class", 24));
+        bogies.add(new Bogie("Luxury", 12));
 
-        trainConsist.remove("AC Chair");
+        System.out.println("\nBefore Sorting:");
+        printBogies(bogies);
 
-        System.out.println("\nAfter removing 'AC Chair':");
-        printList(trainConsist);
+        // Sort using Comparator (capacity ascending)
+        bogies.sort(Comparator.comparingInt(Bogie::getCapacity));
 
-        System.out.println("\nDoes 'Sleeper' exist? " + trainConsist.contains("Sleeper"));
-
-        // ---------------- UC3 ----------------
-        System.out.println("\n--- UC3: Unique Bogie IDs ---");
-
-        Set<String> bogieIds = new HashSet<>();
-        addBogieId(bogieIds, "B1");
-        addBogieId(bogieIds, "B2");
-        addBogieId(bogieIds, "B3");
-        addBogieId(bogieIds, "B2"); // duplicate
-
-        System.out.println("\nUnique Bogie IDs:");
-        printSet(bogieIds);
-
-        // ---------------- UC6 ----------------
-        System.out.println("\n--- UC6: Bogie Capacity Mapping ---");
-
-        // Create HashMap (Bogie -> Capacity)
-        Map<String, Integer> bogieCapacity = new HashMap<>();
-
-        // Insert values
-        bogieCapacity.put("Sleeper", 72);
-        bogieCapacity.put("AC Chair", 54);
-        bogieCapacity.put("First Class", 24);
-
-        // Iterate using entrySet()
-        System.out.println("\nBogie Capacity Details:");
-        for (Map.Entry<String, Integer> entry : bogieCapacity.entrySet()) {
-            System.out.println("Bogie: " + entry.getKey() +
-                    " | Capacity: " + entry.getValue());
-        }
-
-        // Fast lookup example
-        System.out.println("\nCapacity of Sleeper: " + bogieCapacity.get("Sleeper"));
+        System.out.println("\nAfter Sorting (by Capacity Ascending):");
+        printBogies(bogies);
 
         // Program continues...
     }
 
-    // ---------------- HELPER METHODS ----------------
-
-    private static void printList(List<String> list) {
-        System.out.println("Bogies: " + list);
-        System.out.println("Total bogies: " + list.size());
-    }
-
-    private static void addBogieId(Set<String> set, String id) {
-        if (set.add(id)) {
-            System.out.println("Added Bogie ID: " + id);
-        } else {
-            System.out.println("Duplicate ignored: " + id);
+    // ---------------- HELPER METHOD ----------------
+    private static void printBogies(List<Bogie> bogies) {
+        for (Bogie b : bogies) {
+            System.out.println(b);
         }
-    }
-
-    private static void printSet(Set<String> set) {
-        System.out.println("Bogie IDs: " + set);
-        System.out.println("Total unique bogies: " + set.size());
     }
 }
