@@ -1,4 +1,4 @@
-import java.util.Arrays;
+import java.util.*;
 
 public class TrainConsistApp {
 
@@ -7,27 +7,50 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- BOGIE TYPE NAMES ----------------
-        String[] bogieTypes = {
-                "Sleeper",
-                "AC Chair",
-                "First Class",
-                "General",
-                "Luxury",
-                "Parcel"
+        // ---------------- BOGIE ID LIST (UNSORTED) ----------------
+        String[] bogieIds = {
+                "B105",
+                "B203",
+                "B011",
+                "B450",
+                "B099",
+                "B310"
         };
 
-        System.out.println("\n--- Original Bogie Types ---");
-        System.out.println(Arrays.toString(bogieTypes));
+        System.out.println("\n--- Bogie IDs ---");
+        System.out.println(Arrays.toString(bogieIds));
 
-        // ---------------- UC17: Arrays.sort() ----------------
-        System.out.println("\n--- UC17: Sorting Bogie Types Alphabetically ---");
+        // ---------------- SEARCH KEY ----------------
+        String searchKey = "B099";
 
-        Arrays.sort(bogieTypes);
+        System.out.println("\nSearching for Bogie ID: " + searchKey);
 
-        System.out.println("\n--- Sorted Bogie Types ---");
-        System.out.println(Arrays.toString(bogieTypes));
+        // ---------------- UC18: LINEAR SEARCH ----------------
+        boolean found = linearSearch(bogieIds, searchKey);
+
+        // ---------------- RESULT ----------------
+        if (found) {
+            System.out.println("\nResult: Bogie ID FOUND ✔");
+        } else {
+            System.out.println("\nResult: Bogie ID NOT FOUND ❌");
+        }
 
         System.out.println("\nProgram continues safely...");
+    }
+
+    // ---------------- LINEAR SEARCH METHOD ----------------
+    private static boolean linearSearch(String[] arr, String key) {
+
+        for (int i = 0; i < arr.length; i++) {
+
+            System.out.println("Checking index " + i + " → " + arr[i]);
+
+            if (arr[i].equals(key)) {
+                System.out.println("Match found at index " + i);
+                return true; // early termination
+            }
+        }
+
+        return false;
     }
 }
