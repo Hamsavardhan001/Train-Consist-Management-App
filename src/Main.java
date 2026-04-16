@@ -1,14 +1,28 @@
 import java.util.*;
-import java.util.stream.*;
 
 public class TrainConsistApp {
 
-    // ---------------- BOATIE CLASS ----------------
-    static class Bogie {
+    // ---------------- CUSTOM EXCEPTION ----------------
+    static class InvalidCapacityException extends Exception {
+        public InvalidCapacityException(String message) {
+            super(message);
+        }
+    }
+
+    // ---------------- PASSENGER BOGIE CLASS ----------------
+    static class PassengerBogie {
         private final String name;
         private final int capacity;
 
-        public Bogie(String name, int capacity) {
+        // Constructor with validation
+        public PassengerBogie(String name, int capacity) throws InvalidCapacityException {
+
+            if (capacity <= 0) {
+                throw new InvalidCapacityException(
+                        "Invalid capacity for bogie '" + name + "': " + capacity
+                );
+            }
+
             this.name = name;
             this.capacity = capacity;
         }
@@ -23,7 +37,7 @@ public class TrainConsistApp {
 
         @Override
         public String toString() {
-            return name + "(" + capacity + ")";
+            return "PassengerBogie{name='" + name + "', capacity=" + capacity + "}";
         }
     }
 
@@ -32,59 +46,38 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- DATA SET ----------------
-        List<Bogie> bogies = new ArrayList<>();
+        List<PassengerBogie> train = new ArrayList<>();
 
-        for (int i = 1; i <= 100000; i++) {
-            bogies.add(new Bogie("B" + i, i % 120));
+        // ---------------- SAFE CREATION ----------------
+        try {
+            PassengerBogie b1 = new PassengerBogie("Sleeper", 72);
+            PassengerBogie b2 = new PassengerBogie("AC Chair", 54);
+
+            train.add(b1);
+            train.add(b2);
+
+            System.out.println("\nValid bogies added successfully.");
+
+        } catch (InvalidCapacityException e) {
+            System.out.println("Error while adding bogie: " + e.getMessage());
         }
 
-        // ---------------- LOOP BASED FILTER ----------------
-        System.out.println("\n--- Loop-Based Filtering ---");
+        // ---------------- INVALID CREATION ATTEMPT ----------------
+        try {
+            PassengerBogie invalid = new PassengerBogie("Faulty Bogie", 0);
+            train.add(invalid); // will NOT execute if exception is thrown
 
-        long startLoop = System.nanoTime();
-
-        List<Bogie> loopResult = new ArrayList<>();
-        for (Bogie b : bogies) {
-            if (b.getCapacity() > 60) {
-                loopResult.add(b);
-            }
+        } catch (InvalidCapacityException e) {
+            System.out.println("\nException caught!");
+            System.out.println(e.getMessage());
         }
 
-        long endLoop = System.nanoTime();
-
-        long loopTime = endLoop - startLoop;
-
-        System.out.println("Loop Result Size: " + loopResult.size());
-        System.out.println("Loop Execution Time (ns): " + loopTime);
-
-        // ---------------- STREAM BASED FILTER ----------------
-        System.out.println("\n--- Stream-Based Filtering ---");
-
-        long startStream = System.nanoTime();
-
-        List<Bogie> streamResult = bogies.stream()
-                .filter(b -> b.getCapacity() > 60)
-                .collect(Collectors.toList());
-
-        long endStream = System.nanoTime();
-
-        long streamTime = endStream - startStream;
-
-        System.out.println("Stream Result Size: " + streamResult.size());
-        System.out.println("Stream Execution Time (ns): " + streamTime);
-
-        // ---------------- COMPARISON ----------------
-        System.out.println("\n--- Performance Comparison ---");
-
-        if (loopTime < streamTime) {
-            System.out.println("Loop is faster in this run.");
-        } else if (streamTime < loopTime) {
-            System.out.println("Stream is faster in this run.");
-        } else {
-            System.out.println("Both have similar performance.");
+        // ---------------- FINAL STATE ----------------
+        System.out.println("\n--- Final Train Consist ---");
+        for (PassengerBogie b : train) {
+            System.out.println(b);
         }
 
-        System.out.println("\nProgram continues...");
+        System.out.println("\nProgram continues safely...");
     }
 }
