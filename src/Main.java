@@ -7,26 +7,26 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- BOGIE ID LIST (UNSORTED) ----------------
+        // ---------------- SORTED BOGIE IDS (PRECONDITION) ----------------
         String[] bogieIds = {
+                "B011",
+                "B099",
                 "B105",
                 "B203",
-                "B011",
-                "B450",
-                "B099",
-                "B310"
+                "B310",
+                "B450"
         };
 
-        System.out.println("\n--- Bogie IDs ---");
+        System.out.println("\n--- Sorted Bogie IDs ---");
         System.out.println(Arrays.toString(bogieIds));
 
         // ---------------- SEARCH KEY ----------------
-        String searchKey = "B099";
+        String searchKey = "B310";
 
         System.out.println("\nSearching for Bogie ID: " + searchKey);
 
-        // ---------------- UC18: LINEAR SEARCH ----------------
-        boolean found = linearSearch(bogieIds, searchKey);
+        // ---------------- UC19: BINARY SEARCH ----------------
+        boolean found = binarySearch(bogieIds, searchKey);
 
         // ---------------- RESULT ----------------
         if (found) {
@@ -38,16 +38,29 @@ public class TrainConsistApp {
         System.out.println("\nProgram continues safely...");
     }
 
-    // ---------------- LINEAR SEARCH METHOD ----------------
-    private static boolean linearSearch(String[] arr, String key) {
+    // ---------------- BINARY SEARCH METHOD ----------------
+    private static boolean binarySearch(String[] arr, String key) {
 
-        for (int i = 0; i < arr.length; i++) {
+        int low = 0;
+        int high = arr.length - 1;
 
-            System.out.println("Checking index " + i + " → " + arr[i]);
+        while (low <= high) {
 
-            if (arr[i].equals(key)) {
-                System.out.println("Match found at index " + i);
-                return true; // early termination
+            int mid = (low + high) / 2;
+
+            System.out.println("Checking mid index " + mid + " → " + arr[mid]);
+
+            int comparison = key.compareTo(arr[mid]);
+
+            if (comparison == 0) {
+                System.out.println("Match found at index " + mid);
+                return true;
+            }
+
+            if (comparison > 0) {
+                low = mid + 1; // search right half
+            } else {
+                high = mid - 1; // search left half
             }
         }
 
