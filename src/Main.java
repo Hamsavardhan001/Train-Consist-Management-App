@@ -1,5 +1,6 @@
 import java.util.*;
-import java.util.stream.Collectors;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 public class TrainConsistApp {
 
@@ -34,26 +35,48 @@ public class TrainConsistApp {
 
         // ---------------- BASE DATA ----------------
         List<Bogie> bogies = new ArrayList<>();
-
         bogies.add(new Bogie("Sleeper", 72));
         bogies.add(new Bogie("AC Chair", 54));
-        bogies.add(new Bogie("First Class", 24));
-        bogies.add(new Bogie("Luxury", 90));
-        bogies.add(new Bogie("General", 120));
 
-        System.out.println("\n--- Bogie List ---");
+        System.out.println("\n--- Existing Bogies ---");
         printBogies(bogies);
 
-        // ---------------- UC10: TOTAL SEATING CAPACITY ----------------
-        System.out.println("\n--- UC10: Total Seating Capacity (Stream Reduce) ---");
+        // ---------------- UC11: REGEX VALIDATION ----------------
+        System.out.println("\n--- UC11: Train ID & Cargo Code Validation ---");
 
-        int totalCapacity = bogies.stream()
-                .map(Bogie::getCapacity)      // extract capacity
-                .reduce(0, Integer::sum);     // aggregate sum
+        // Sample inputs (can be replaced with Scanner input later)
+        String trainId1 = "TRN-1234";
+        String trainId2 = "TRN12A4";
 
-        System.out.println("\nTotal Seating Capacity: " + totalCapacity);
+        String cargoCode1 = "PET-AB";
+        String cargoCode2 = "PET-abc";
+
+        // Regex patterns
+        String trainIdRegex = "TRN-\\d{4}";
+        String cargoCodeRegex = "PET-[A-Z]{2}";
+
+        validate("Train ID", trainId1, trainIdRegex);
+        validate("Train ID", trainId2, trainIdRegex);
+
+        System.out.println();
+
+        validate("Cargo Code", cargoCode1, cargoCodeRegex);
+        validate("Cargo Code", cargoCode2, cargoCodeRegex);
 
         // Program continues...
+    }
+
+    // ---------------- VALIDATION METHOD ----------------
+    private static void validate(String type, String input, String regex) {
+
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(input);
+
+        if (matcher.matches()) {
+            System.out.println(type + " VALID ✔ : " + input);
+        } else {
+            System.out.println(type + " INVALID ❌ : " + input);
+        }
     }
 
     // ---------------- HELPER METHOD ----------------
