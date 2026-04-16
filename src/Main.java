@@ -2,42 +2,65 @@ import java.util.*;
 
 public class TrainConsistApp {
 
-    // ---------------- CUSTOM EXCEPTION ----------------
-    static class InvalidCapacityException extends Exception {
-        public InvalidCapacityException(String message) {
+    // ---------------- CUSTOM RUNTIME EXCEPTION ----------------
+    static class CargoSafetyException extends RuntimeException {
+        public CargoSafetyException(String message) {
             super(message);
         }
     }
 
-    // ---------------- PASSENGER BOGIE CLASS ----------------
-    static class PassengerBogie {
+    // ---------------- GOODS BOGIE CLASS ----------------
+    static class GoodsBogie {
         private final String name;
-        private final int capacity;
+        private final String shape;   // e.g., CYLINDRICAL, RECTANGULAR
+        private String cargo;
 
-        // Constructor with validation
-        public PassengerBogie(String name, int capacity) throws InvalidCapacityException {
-
-            if (capacity <= 0) {
-                throw new InvalidCapacityException(
-                        "Invalid capacity for bogie '" + name + "': " + capacity
-                );
-            }
-
+        public GoodsBogie(String name, String shape) {
             this.name = name;
-            this.capacity = capacity;
+            this.shape = shape;
         }
 
         public String getName() {
             return name;
         }
 
-        public int getCapacity() {
-            return capacity;
+        public String getShape() {
+            return shape;
+        }
+
+        public String getCargo() {
+            return cargo;
+        }
+
+        // Cargo assignment with safety validation
+        public void assignCargo(String cargoType) {
+
+            try {
+                System.out.println("\nAssigning cargo '" + cargoType + "' to " + name);
+
+                // ---------------- SAFETY RULE ----------------
+                if (shape.equalsIgnoreCase("RECTANGULAR")
+                        && cargoType.equalsIgnoreCase("PETROLEUM")) {
+
+                    throw new CargoSafetyException(
+                            "Unsafe assignment! PETROLEUM cannot be placed in RECTANGULAR bogie: " + name
+                    );
+                }
+
+                this.cargo = cargoType;
+                System.out.println("Cargo assigned successfully ✔");
+
+            } catch (CargoSafetyException e) {
+                System.out.println("ERROR ❌: " + e.getMessage());
+
+            } finally {
+                System.out.println("Finalizing assignment for bogie: " + name);
+            }
         }
 
         @Override
         public String toString() {
-            return "PassengerBogie{name='" + name + "', capacity=" + capacity + "}";
+            return "GoodsBogie{name='" + name + "', shape='" + shape + "', cargo='" + cargo + "'}";
         }
     }
 
@@ -46,35 +69,23 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        List<PassengerBogie> train = new ArrayList<>();
+        // ---------------- GOODS BOGIES ----------------
+        GoodsBogie b1 = new GoodsBogie("G1", "CYLINDRICAL");
+        GoodsBogie b2 = new GoodsBogie("G2", "RECTANGULAR");
 
-        // ---------------- SAFE CREATION ----------------
-        try {
-            PassengerBogie b1 = new PassengerBogie("Sleeper", 72);
-            PassengerBogie b2 = new PassengerBogie("AC Chair", 54);
+        List<GoodsBogie> train = new ArrayList<>();
+        train.add(b1);
+        train.add(b2);
 
-            train.add(b1);
-            train.add(b2);
+        // ---------------- SAFE ASSIGNMENT ----------------
+        b1.assignCargo("PETROLEUM");
 
-            System.out.println("\nValid bogies added successfully.");
-
-        } catch (InvalidCapacityException e) {
-            System.out.println("Error while adding bogie: " + e.getMessage());
-        }
-
-        // ---------------- INVALID CREATION ATTEMPT ----------------
-        try {
-            PassengerBogie invalid = new PassengerBogie("Faulty Bogie", 0);
-            train.add(invalid); // will NOT execute if exception is thrown
-
-        } catch (InvalidCapacityException e) {
-            System.out.println("\nException caught!");
-            System.out.println(e.getMessage());
-        }
+        // ---------------- UNSAFE ASSIGNMENT ----------------
+        b2.assignCargo("PETROLEUM"); // triggers exception
 
         // ---------------- FINAL STATE ----------------
-        System.out.println("\n--- Final Train Consist ---");
-        for (PassengerBogie b : train) {
+        System.out.println("\n--- Final Train State ---");
+        for (GoodsBogie b : train) {
             System.out.println(b);
         }
 
