@@ -1,30 +1,29 @@
 import java.util.*;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
+import java.util.stream.*;
 
 public class TrainConsistApp {
 
-    // ---------------- BOATIE / BOGIE CLASS ----------------
-    static class Bogie {
+    // ---------------- GOODS BOGIE CLASS ----------------
+    static class GoodsBogie {
         private final String name;
-        private final int capacity;
+        private final String cargoType;
 
-        public Bogie(String name, int capacity) {
+        public GoodsBogie(String name, String cargoType) {
             this.name = name;
-            this.capacity = capacity;
+            this.cargoType = cargoType;
         }
 
         public String getName() {
             return name;
         }
 
-        public int getCapacity() {
-            return capacity;
+        public String getCargoType() {
+            return cargoType;
         }
 
         @Override
         public String toString() {
-            return "Bogie{name='" + name + "', capacity=" + capacity + "}";
+            return "GoodsBogie{name='" + name + "', cargoType='" + cargoType + "'}";
         }
     }
 
@@ -33,55 +32,47 @@ public class TrainConsistApp {
 
         System.out.println("=== Train Consist Management App ===");
 
-        // ---------------- BASE DATA ----------------
-        List<Bogie> bogies = new ArrayList<>();
-        bogies.add(new Bogie("Sleeper", 72));
-        bogies.add(new Bogie("AC Chair", 54));
+        // ---------------- GOODS BOGIE LIST ----------------
+        List<GoodsBogie> goodsBogieList = new ArrayList<>();
 
-        System.out.println("\n--- Existing Bogies ---");
-        printBogies(bogies);
+        goodsBogieList.add(new GoodsBogie("G1", "PETROLEUM"));
+        goodsBogieList.add(new GoodsBogie("G2", "PETROLEUM"));
+        goodsBogieList.add(new GoodsBogie("G3", "COAL"));
+        goodsBogieList.add(new GoodsBogie("G4", "PETROLEUM"));
 
-        // ---------------- UC11: REGEX VALIDATION ----------------
-        System.out.println("\n--- UC11: Train ID & Cargo Code Validation ---");
+        System.out.println("\n--- Goods Bogie List ---");
+        printGoods(goodsBogieList);
 
-        // Sample inputs (can be replaced with Scanner input later)
-        String trainId1 = "TRN-1234";
-        String trainId2 = "TRN12A4";
+        // ---------------- UC12: SAFETY VALIDATION ----------------
+        System.out.println("\n--- UC12: Safety Compliance Check ---");
 
-        String cargoCode1 = "PET-AB";
-        String cargoCode2 = "PET-abc";
+        boolean isTrainSafe = goodsBogieList.stream()
+                .allMatch(b -> validateBogieRule(b));
 
-        // Regex patterns
-        String trainIdRegex = "TRN-\\d{4}";
-        String cargoCodeRegex = "PET-[A-Z]{2}";
-
-        validate("Train ID", trainId1, trainIdRegex);
-        validate("Train ID", trainId2, trainIdRegex);
-
-        System.out.println();
-
-        validate("Cargo Code", cargoCode1, cargoCodeRegex);
-        validate("Cargo Code", cargoCode2, cargoCodeRegex);
+        System.out.println("\nIs Train Safety Compliant? " + isTrainSafe);
 
         // Program continues...
     }
 
-    // ---------------- VALIDATION METHOD ----------------
-    private static void validate(String type, String input, String regex) {
+    // ---------------- SAFETY RULE FUNCTION ----------------
+    private static boolean validateBogieRule(GoodsBogie bogie) {
 
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(input);
-
-        if (matcher.matches()) {
-            System.out.println(type + " VALID ✔ : " + input);
-        } else {
-            System.out.println(type + " INVALID ❌ : " + input);
+        // Rule: Cylindrical-type assumption → only PETROLEUM allowed
+        if (bogie.getCargoType().equalsIgnoreCase("CYLINDRICAL")) {
+            return false;
         }
+
+        // Business rule: only PETROLEUM allowed for safety demo
+        if (!bogie.getCargoType().equalsIgnoreCase("PETROLEUM")) {
+            return false;
+        }
+
+        return true;
     }
 
-    // ---------------- HELPER METHOD ----------------
-    private static void printBogies(List<Bogie> bogies) {
-        for (Bogie b : bogies) {
+    // ---------------- PRINT METHOD ----------------
+    private static void printGoods(List<GoodsBogie> list) {
+        for (GoodsBogie b : list) {
             System.out.println(b);
         }
     }
